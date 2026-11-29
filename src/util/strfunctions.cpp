@@ -25,7 +25,7 @@
  * \library       cfg66 application
  * \author        Chris Ahlstrom
  * \date          2018-11-24
- * \updates       2026-11-26
+ * \updates       2026-11-29
  * \version       $Revision$
  *
  *    We basically include only the functions we need for Seq66, not
@@ -203,7 +203,7 @@ strip_comments (const std::string & item)
         if (hashpos != std::string::npos)
             result = result.substr(0, hashpos);
     }
-    result = trim(result, CFG66_TRIM_CHARS);
+    result = trim(result);              /* CFG66_TRIM_CHARS is the default  */
     return result;
 }
 
@@ -2092,6 +2092,117 @@ get_continuation_line (const std::string & in, std::string & out)
 }
 
 /**
+ *  This function creates a vector of lines if the line exceeds the given
+ *  width. The line-breaks occur at a white-space boundary.
+ *
+ * How to do it?
+ *
+ *  -   Trim the string at both ends for simplicity.
+ *  -   Traverse the string until the first white-space less than the width
+ *      that is followed by whitespace after the width.
+ *  -   Copy all characters up to, but not including, that white-space to
+ *      a temporary string.
+ *  -   Tack on a backslash.
+ *  -   Push the temporary string onto the vector.
+ *  -   Move to the next non-white-space and go back to the first step.
+ *
+ *  This function is meant for a string of relatively short tokens separated
+ *  by spaces, i.e. a long line of text of, for example, hex values.
+ *  As is often the case with the functions in this module, efficiency is
+ *  not considered an issue, as we're dealing with strings from
+ *  configuration files and such, and not processing great tomes of
+ *  literature.
+ *
+ * \param in
+ *      Provides the string to be processed.
+ *
+ * \param [out] out
+ *      Provides the destination for the continuation lines.
+ *
+ * \param width
+ *      The length before the string gets broken, and the length
+ *      each line (ignoring the continuation character). Defaults
+ *      to 72.
+ *
+ * \return
+ *      Returns true if the string was long enough to be
+ *      continued, and the output vector is needed. Otherwise
+ *      there is only one string in the vector, and it will have
+ *      a newline appended to it if necessary.
+ */
+
+bool
+make_continuation_lines
+(
+    const std::string & in,
+    lib66::tokenization & out,
+    std::size_t width
+)
+{
+    bool result { in.length() > width };
+    out.clear();
+    if (result)
+    {
+        std::string::size_type low_space_pos { in.find_first_of(" ") };
+        if (low_space_pos != std::string::npos)
+        {
+            std::string current_line;
+            std::size_t current_total { 0 };
+            lib66::tokenization all_tokens { util::tokenize(in) };
+            std::size_t down_counter { all_tokens.size() };
+            for (const auto & t : all_tokens)
+            {
+                /* We need to output the last token with a newline
+                 * (if not already present)
+                 */
+
+                if (--down_counter == 0)
+                {
+                    current_line += t;
+                    if (t.back() != '\n')
+                        current_line += "\n";
+
+                    out.push_back(current_line);
+                }
+                else
+                {
+                    current_total += t.length() + 1;    /* token plus space */
+                    if (current_total < width)
+                    {
+                        current_line += t + " ";
+                    }
+                    else
+                    {
+                        current_line += "\\\n";         /* add a newline    */
+                        out.push_back(current_line);
+                        current_line = t + " ";
+                        current_total = t.length() + 1;
+                    }
+                }
+            }
+
+            /*
+             * Strike the ending " \\" from the last line.
+             *
+             * std::string & last_line { out.back() };
+             * last_line = last_line.substr(0, last_line.length() - 2);
+             */
+        }
+        else
+            result = false;
+    }
+    if (! result)
+    {
+        std::string tmp { in };
+        if (in.back() != '\n')
+            tmp += "\n";
+
+        out.push_back(tmp);
+    }
+    return result;
+}
+
+/**
  *
  *  This is a simplistic string-conversion function; it requires that
  *  the source string be ASCII-encoded.
@@ -2275,15 +2386,34 @@ hanging_word_wrap
 
 /**
  *  Converts a tokenization to a (probably long) string.
+ *
+ * \param tokens
+ *      A vector of strings.
+ *
+ * \param separators
+ *      The character(s) to output after each token. The default is
+ *      an empty string, which means no separators are used. Useful
+ *      separators are " " or "\n". The latter is not needed if
+ *      the vector's strings already have one.
+ *
+ * \return
+ *      Returns the single concatenated string. Empty if tokens was
+ *      empty.
  */
 
 std::string
-tokenization_to_string (const lib66::tokenization & tokens)
+tokenization_to_string
+(
+    const lib66::tokenization & tokens,
+    const std::string &  separators
+)
 {
     std::string result;
     for (auto & t : tokens)
     {
         result += t;
+        if (! separators.empty())
+            result += separators;
     }
     return result;
 }
@@ -2427,6 +2557,50 @@ first_sentence
     result = source.substr(0, pos + 1);
     if (addellipse)
         result += "...";
+
+    return result;
+}
+
+/**
+ *  This function is similar to, but more general than, the
+ *  shorten_file_spec() in the filefunctions module.
+ *
+ *  Shortens a string, to make sure it is no longer than the
+ *  provided length value, by removing character in the middle,
+ *  if necessary, and replacing them with an ellipse.
+ *
+ * \param source
+ *      The file specification, including the full path to the file, and the
+ *      name of the file.
+ *
+ * \param leng
+ *      Provides the length to which to limit the string. Defaults
+ *      to 72, adequate for displaying a long line in our normal-width
+ *      command-line window.
+ *
+ * \return
+ *      Returns the source parameter, possibly shortened to fit within the
+ *      desired length.
+ */
+
+std::string
+shorten_long_string (const std::string & source, int leng)
+{
+    std::string result;
+    std::size_t sz { source.size() };
+    if (sz > std::size_t(leng))
+    {
+        std::string ellipse { "..." };
+        std::size_t halflength
+        {
+            (std::size_t(leng) - ellipse.size()) / 2 - 1
+        };
+        std::string lastpart { source.substr(sz - halflength - 1) };
+        result = source.substr(0, halflength);
+        result += ellipse + lastpart;
+    }
+    else
+        result = source;
 
     return result;
 }

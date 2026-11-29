@@ -1,10 +1,10 @@
 NEWS for Cfg66 0.4
 Chris Ahlstrom
-2024-04-15 to 2026-11-26
+2024-04-15 to 2026-11-29
 
 # Changelog
 
-## [0.4] - 2026-11-26
+## [0.4] - 2026-11-29
 
 While working to build a library to support MIDINAM files, we
 borrowed code from the "pdb" and "xml" support portions of
@@ -32,6 +32,7 @@ Note the changes are mostly additions to the existing "APIs".
 - Added a searchpath class and a test module for it. It is useful
   in building PATH-like environment variables. It also has a couple
   of free functions.
+- Made the length parameter of shorten\_file\_spec() default to 72.
 - Added these functions to the filefunctions module:
   - filename\_target()
   - get\_parent\_directory()
@@ -46,28 +47,32 @@ Note the changes are mostly additions to the existing "APIs".
   - file\_path\_fix()
   - file\_path\_env\_variable()
   - file\_path\_env\_fix()
+- Added a separators parameter to the tokenization\_to\_string()
+  function of the strfunctions module.
 - Added these functions to the strfunctions module:
-    - The CPTR() function to convert a string to a const pointer,
-      with the added feature that, if the string is empty, the
-      pointer is null.
-    - SPTR() is similar, but the return value is non-const.
-    - The STR() function, which is like CSTR() but returns a
-      non-const pointer.
-    - compare\_tokenizations()
-    - glob\_to\_regex()
-    - string\_has\_regex()
-    - string\_ext\_match()
-    - strncasecompare()
-    - regex\_match(). This function supports using C++ regular
-      expressions.
-    - expand\_byte\_vector()
-    - strings\_match\_ex()
-    - hex\_to\_unsigned\_decimal()
-    - tokenization\_to\_string()
-    - decimal\_to\_hex()
-    - get\_continuation\_line()
+  - compare\_tokenizations()
+  - glob\_to\_regex()
+  - string\_has\_regex()
+  - string\_ext\_match()
+  - strncasecompare()
+  - regex\_match(). This function supports using C++ regular
+    expressions.
+  - expand\_byte\_vector()
+  - strings\_match\_ex()
+  - hex\_to\_unsigned\_decimal()
+  - tokenization\_to\_string()
+  - decimal\_to\_hex()
+  - get\_continuation\_line()
+  - shorten\_long\_string()
 - Added these functions to the parser class/module:
-    - adhoc\_option().
+  - adhoc\_option().
+- These functions/macros have been moved to the lib66 subproject:
+  - The CPTR() function to convert a string to a const pointer,
+    with the added feature that, if the string is empty, the
+    pointer is null.
+  - SPTR() is similar, but the return value is non-const.
+  - The STR() function, which is like CSTR() but returns a
+    non-const pointer.
 
 ### Changed
 

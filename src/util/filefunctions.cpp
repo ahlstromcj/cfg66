@@ -25,7 +25,7 @@
  * \library       cfg66
  * \author        Chris Ahlstrom
  * \date          2015-11-20
- * \updates       2026-11-15
+ * \updates       2026-11-29
  * \version       $Revision$
  *
  *    We basically include only the functions we need for Seq66, not
@@ -2003,7 +2003,9 @@ normalize_path (const std::string & path, bool to_unix, bool terminate)
  *      name of the file.
  *
  * \param leng
- *      Provides the length to which to limit the string.
+ *      Provides the length to which to limit the string. Defaults
+ *      to 72, which will fit on a line in a normal-sized (80)
+ *      console window.
  *
  * \return
  *      Returns the fpath parameter, possibly shortened to fit within the
@@ -2033,7 +2035,7 @@ shorten_file_spec (const std::string & fpath, int leng)
         };
         std::string result { newpath.substr(0, halflength) };
         std::string lastpart { newpath.substr(pathsize - halflength - 1) };
-        result = result + ellipse + lastpart;
+        result += ellipse + lastpart;
         return result;
     }
 }

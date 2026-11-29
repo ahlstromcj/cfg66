@@ -27,7 +27,7 @@
  *
  * \author        Chris Ahlstrom
  * \date          2018-11-23
- * \updates       2026-11-26
+ * \updates       2026-11-29
  * \version       $Revision$
  *
  *    Also see the strfunctions.cpp module.
@@ -329,6 +329,12 @@ extern bool get_continuation_line
     const std::string & in,
     std::string & out
 );
+extern bool make_continuation_lines
+(
+    const std::string & in,
+    lib66::tokenization & out,
+    std::size_t width = 72
+);
 extern std::wstring widen_string (const std::string & source);
 extern std::string word_wrap
 (
@@ -343,7 +349,11 @@ extern std::string hanging_word_wrap
     std::size_t rightmargin  = 80
 );
 
-extern std::string tokenization_to_string (const lib66::tokenization & tokens);
+extern std::string tokenization_to_string
+(
+    const lib66::tokenization & tokens,
+    const std::string & separator = ""
+);
 extern std::string hex_to_unsigned_decimal (const std::string & hexstr);
 extern std::string decimal_to_hex (const std::string & decstr);
 
@@ -357,6 +367,11 @@ extern std::string first_sentence
     const std::string & source,
     std::size_t limit   = 72,
     char ender          = '.'
+);
+extern std::string shorten_long_string
+(
+    const std::string & source,
+    int leng = 72
 );
 extern int count_character (const std::string & s, char target = '\n');
 extern bool target_terminated (const std::string & s, char target = '\n');
