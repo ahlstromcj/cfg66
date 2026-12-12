@@ -6,7 +6,7 @@
 # \library     cfg66
 # \author      Chris Ahlstrom
 # \date        2022-06-22
-# \updates     2026-11-15
+# \updates     2026-12-12
 # \license     $XPC_SUITE_GPL_LICENSE$
 #
 #  This file is part of the "cfg66" library. See the top-level meson.build
@@ -107,6 +107,12 @@ file_comparison_test_exe = executable(
    dependencies : [ libcfg66_dep, liblib66_library_dep ]
    )
 
+xdg_tests_exe = executable(
+   'xdg_tests',
+   sources : [ 'xdg_tests.cpp' ],
+   dependencies : [ libcfg66_dep, liblib66_library_dep ]
+   )
+
 test('C++ ByteVector Test', bytevector_test_exe)
 test('C Parser Test', cliparser_test_c_exe)
 test('C++ Parser Test', cliparser_test_exe)
@@ -122,10 +128,12 @@ test('C++ Search Path Test', searchpath_test_exe)
 if os_unix
    test('C++ FTS Walker Test', ftswalker_test_exe)
 endif
+
+test('C++ File Comparison Test', file_comparison_test_exe)
+test('C++ XDG Tests', xdg_tests_exe)
    
 #****************************************************************************
 # meson.build (cfg66/tests)
 #----------------------------------------------------------------------------
 # vim: ts=3 sw=3 ft=meson
 #----------------------------------------------------------------------------
-

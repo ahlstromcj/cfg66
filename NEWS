@@ -1,10 +1,10 @@
 NEWS for Cfg66 0.4
 Chris Ahlstrom
-2024-04-15 to 2026-11-29
+2024-04-15 to 2026-12-12
 
 # Changelog
 
-## [0.4] - 2026-11-29
+## [0.4] - 2026-12-12
 
 While working to build a library to support MIDINAM files, we
 borrowed code from the "pdb" and "xml" support portions of
@@ -13,6 +13,9 @@ conventions, reworked it, and created additional classes and
 functions to support the functionality. No Glib code needed.
 The biggest feature is functions to wrap the usage of std::regex.
 Supports matching and file-tree navigation.
+
+While working to update the NSM66 library, we offloaded some of the
+code to the "xdg" subdirectory and made it more general.
 
 Note the changes are mostly additions to the existing "APIs".
 
@@ -33,10 +36,12 @@ Note the changes are mostly additions to the existing "APIs".
   in building PATH-like environment variables. It also has a couple
   of free functions.
 - Made the length parameter of shorten\_file\_spec() default to 72.
-- Added these functions to the filefunctions module:
+- Added these functions to the filefunctions module in the "util"
+  namespace:
   - filename\_target()
   - get\_parent\_directory()
-  - get\_xdg\_runtime_\directory()
+  - get\_xdg\_runtime\_directory() [moved to "xdg"]
+  - make\_xdg\_runtime\_directory() [moved to "xdg"]
   - get\_env()
   - set\_env()
   - export\_search\_path()
@@ -49,7 +54,8 @@ Note the changes are mostly additions to the existing "APIs".
   - file\_path\_env\_fix()
 - Added a separators parameter to the tokenization\_to\_string()
   function of the strfunctions module.
-- Added these functions to the strfunctions module:
+- Added these functions to the strfunctions module in the "util"
+  namespace:
   - compare\_tokenizations()
   - glob\_to\_regex()
   - string\_has\_regex()
@@ -66,6 +72,16 @@ Note the changes are mostly additions to the existing "APIs".
   - shorten\_long\_string()
 - Added these functions to the parser class/module:
   - adhoc\_option().
+- Added these modules to the new "xdg" directories in the "xdg"
+  namespace:
+  - files. Contains routines to support making and removing lock files,
+    PID files, daemon support directories, and the user's local data
+    files.
+    - get\_xdg\_runtime\_directory() [moved from "util"]
+    - make\_xdg\_runtime\_directory() [moved from "util"]
+  - formats. Contains routines for checking "JACK" port-names,
+    generating random "ID" strings, and handling NSM constructs.
+    These will be expanded to support a neater format at some point.
 - These functions/macros have been moved to the lib66 subproject:
   - The CPTR() function to convert a string to a const pointer,
     with the added feature that, if the string is empty, the

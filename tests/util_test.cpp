@@ -24,7 +24,7 @@
  * \library       cfg66
  * \author        Chris Ahlstrom
  * \date          2025-02-07
- * \updates       2026-11-29
+ * \updates       2026-12-12
  * \license       See above.
  *
  *  We generally test only newly-added functions here; others were
@@ -121,21 +121,6 @@ test_read_lines (bool verbose)
     {
         std::cerr << "Could not read lines from '" << file << "'" << std::endl;
     }
-    return success;
-}
-
-/*
- *  Tests util::get_xdg_runtime_directory().
- */
-
-bool
-test_xdg_runtime_directory ()
-{
-    std::string daemondir
-    {
-        util::get_xdg_runtime_directory("nsm", "d")
-    };
-    bool success = ! daemondir.empty();
     return success;
 }
 
@@ -535,9 +520,6 @@ main (int argc, char * argv [])
         success = test_string_formatting();
         if (success)
             success = test_read_lines(clip.verbose());
-
-        if (success)
-            success = test_xdg_runtime_directory();
 
         if (success)
             success = test_tokenize_pairs(clip.verbose());

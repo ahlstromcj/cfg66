@@ -6,7 +6,7 @@
 # \library     cfg66
 # \author      Chris Ahlstrom
 # \date        2022-06-22
-# \updates     2026-11-15
+# \updates     2026-12-11
 # \license     $XPC_SUITE_GPL_LICENSE$
 #
 #  This file is part of the "cfg66" library. See the top-level meson.build
@@ -52,7 +52,9 @@ libcfg66_sources += files(
    'util/realpath.c',
    'util/searchpath.cpp',
    'util/strconversions.cpp',
-   'util/strfunctions.cpp'
+   'util/strfunctions.cpp',
+   'xdg/files.cpp',
+   'xdg/formats.cpp'
    )
 
 if use_ftswalker

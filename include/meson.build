@@ -6,7 +6,7 @@
 # \library     cfg66
 # \author      Chris Ahlstrom
 # \date        2022-06-22
-# \updates     2026-11-15
+# \updates     2026-12-11
 # \license     $XPC_SUITE_GPL_LICENSE$
 #
 #  This file is part of the "cfg66" library. See the top-level meson.build
@@ -48,7 +48,9 @@ libcfg66_headers += files(
    'util/named_bools.hpp',
    'util/searchpath.hpp',
    'util/strconversions.hpp',
-   'util/strfunctions.hpp'
+   'util/strfunctions.hpp',
+   'xdg/files.hpp',
+   'xdg/formats.hpp'
    )
 
 if os_unix
