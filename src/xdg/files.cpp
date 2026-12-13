@@ -27,7 +27,7 @@
  * \library       nsm helper files
  * \author        Chris Ahlstrom and other authors; see documentation
  * \date          2026-12-11
- * \updates       2026-12-11
+ * \updates       2026-12-12
  * \version       $Revision$
  * \license       GNU GPL v2 or above
  *
@@ -301,16 +301,15 @@ get_daemon_pid_file (const std::string & sessname)
  *  daemon has a port number file.  The actual daemon file will be written
  *  by the application after announcing the session URL.
  *
- * \param directory
- *      This is the lock-file directory, usually s_lockfile_directory.
- *
  * \param [out] daemonfile
  *      Holds the name of the full path to the daemon file. The first
  *      part of the path, "..../d" is created. Then the PID is
  *      appended and returned in this parameter. In nsmd, the is the
  *      s_daemon_file value.
  *
- * TODO Reverse the order of the parameters so the output comes first.
+ * \param directory
+ *      This is the lock-file directory, usually s_lockfile_directory for
+ *      NSM.
  *
  * \return
  *      Returns true if the creation of the daemon-file "..../d"
@@ -320,8 +319,8 @@ get_daemon_pid_file (const std::string & sessname)
 bool
 make_daemon_directory
 (
-    const std::string & directory,
-    std::string & daemonfile
+    std::string & daemonfile,
+    const std::string & directory
 )
 {
     std::string daemondirectory
@@ -534,6 +533,28 @@ get_xdg_runtime_directory
     if (! result.empty())
         util::info_message("Run-time/lock directory", result);
 
+    return result;
+}
+
+/**
+ *  Clean out the run-time lock/daemon directory.
+ *
+ *  BEWARE!
+ */
+
+bool
+remove_xdg_run_time_directory (const std::string & sessname)
+{
+    bool result = true;
+    std::string runtimedir = get_xdg_runtime_directory(sessname);
+    if (! runtimedir.empty())
+    {
+        result = util::fts_delete_directory(runtimedir);
+        if (result)
+            util::status_message("Deleted", runtimedir);
+        else
+            util::error_message("Failed to delete", runtimedir);
+    }
     return result;
 }
 

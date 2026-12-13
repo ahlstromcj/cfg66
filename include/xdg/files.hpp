@@ -30,7 +30,7 @@
  * \library       files application
  * \author        Chris Ahlstrom and other authors; see documentation
  * \date          2026-12-11
- * \updates       2026-12-11
+ * \updates       2026-12-12
  * \version       $Revision$
  * \license       GNU GPL v2 or above
  *
@@ -58,7 +58,7 @@ extern bool write_lock_file
 (
     const std::string & filename,
     const std::string & session_path,
-    const std::string & serverurl
+    const std::string & serverurl = ""
 );
 extern bool delete_lock_file (const std::string & filename);
 extern std::string get_xdg_runtime_directory
@@ -66,6 +66,7 @@ extern std::string get_xdg_runtime_directory
     const std::string & sub1 = "",
     const std::string & sub2 = ""
 );
+extern bool remove_xdg_run_time_directory (const std::string & sessname);
 extern std::string make_xdg_runtime_directory (const std::string & sub = "");
 extern bool make_xdg_runtime_lock_directory
 (
@@ -75,8 +76,8 @@ extern bool make_xdg_runtime_lock_directory
 extern std::string get_daemon_pid_file (const std::string & sessname);
 extern bool make_daemon_directory
 (
-    const std::string & directory,
-    std::string & outdirectory
+    std::string & outdirectory,
+    const std::string & directory
 );
 extern bool make_local_session_root
 (

@@ -387,11 +387,8 @@ parser::parse_value
         {
             /*
              *  We set the flag for being set from the command-line.
-             *
-             *
              */
 
-            // xxxxxxxxxxxxxxx
             // The stuff in the else-clause needs to be in a separate
             // function to be called in this and the else-clause.
 

@@ -301,7 +301,7 @@ run_test_daemon_dir ()
 
     const std::string basedir { "build/tests/data/hello" };
     std::string daemondir;
-    bool result { xdg::make_daemon_directory(basedir, daemondir) };
+    bool result { xdg::make_daemon_directory(daemondir, basedir) };
     if (result)
     {
         std::string expected_dir { basedir + "/d" };
