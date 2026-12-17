@@ -30,7 +30,7 @@
  * \library       files application
  * \author        Chris Ahlstrom and other authors; see documentation
  * \date          2026-12-11
- * \updates       2026-12-12
+ * \updates       2026-12-17
  * \version       $Revision$
  * \license       GNU GPL v2 or above
  *
@@ -74,6 +74,12 @@ extern bool make_xdg_runtime_lock_directory
     const std::string & sessname
 );
 extern std::string get_daemon_pid_file (const std::string & sessname);
+extern std::string lookup_active_url
+(
+    const std::string & sessname,
+    const std::string & sesssubdir = "",
+    const std::string & urltarget  = ""
+);
 extern bool make_daemon_directory
 (
     std::string & outdirectory,

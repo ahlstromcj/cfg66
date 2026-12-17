@@ -27,7 +27,7 @@
  * \library       nsm helper files
  * \author        Chris Ahlstrom and other authors; see documentation
  * \date          2026-12-11
- * \updates       2026-12-12
+ * \updates       2026-12-17
  * \version       $Revision$
  * \license       GNU GPL v2 or above
  *
@@ -42,6 +42,7 @@
 #include <unistd.h>                     /* getpid()                         */
 
 #include "util/filefunctions.hpp"       /* cfg66: util::file functions      */
+#include "util/ftswalker.hpp"           /* cfg66: util::ftswalker class     */
 #include "util/msgfunctions.hpp"        /* cfg66: util::string_asprintf()   */
 #include "util/strfunctions.hpp"        /* cfg66: util::simple_hash()       */
 #include "xdg/files.hpp"                /* functions in this module         */
@@ -293,6 +294,59 @@ get_daemon_pid_file (const std::string & sessname)
     else
         util::error_message("Could not get a daemon file-name");
 
+    return result;
+}
+
+/**
+ *  This function tries to look up /run/user/<id>/nsm directory.
+ *
+ *  The first file is like "/run/user/1000/nsm/seq0", where "seq" is
+ *  the name of an NSM section.  It has contents like the following:
+ *
+ *      /home/user/.local/share/nsm/seq
+ *      osc.udp://mlsleno:16133/
+ *      37739
+ *
+ *  The second file is "/run/user/1000/nsm/d/37739. It's contents:
+ *
+ *      osc.udp://mlsleno:16133/
+ *
+ *  Thus, an easy way to hook to the first daemon we find is to
+ *  look for that second file and read it.
+ *
+ *      lookup_active_nsmd_url ()
+ *      xdg::get_xdg_runtime_directory("nsm", "d");
+ */
+
+std::string
+lookup_active_url
+(
+    const std::string & sessname,
+    const std::string & sesssubdir,
+    const std::string & urltarget
+)
+{
+    std::string result;
+    std::string runtimedir
+    {
+        xdg::get_xdg_runtime_directory(sessname, sesssubdir)
+    };
+    if (! runtimedir.empty())
+    {
+        util::ftswalker walker(runtimedir);
+        lib66::tokenization files;
+        if (walker.find_regular_files(files))
+        {
+            std::string f0 = files[0];
+            lib66::tokenization lines;
+            if (util::file_read_lines(f0, lines))
+            {
+                f0 = lines[0];
+                if (util::strncompare(urltarget, f0))
+                    result = f0;
+            }
+        }
+    }
     return result;
 }
 

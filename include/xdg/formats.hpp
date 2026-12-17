@@ -36,6 +36,8 @@
  *
  *   Declares functions and data items for working with port names, random
  *   numbers, various NSM files and directories, and parsing.
+ *
+ *   OBSOLETE.
  */
 
 #include <string>                       /* std::string<>                    */
